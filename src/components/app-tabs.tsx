@@ -1,31 +1,43 @@
-import { NativeTabs } from 'expo-router/unstable-native-tabs';
-import { useColorScheme } from 'react-native';
-
-import { Colors } from '@/constants/theme';
+import { NativeTabs } from "expo-router/unstable-native-tabs";
 
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
-
   return (
     <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
-        />
+      backgroundColor="#FFFFFF"
+      indicatorColor="#FEE2E2"
+      rippleColor="#FECACA"
+      iconColor={{
+        default: "#9CA3AF",
+        selected: "#DC2626",
+      }}
+      labelStyle={{
+        default: {
+          color: "#6B7280",
+        },
+        selected: {
+          color: "#DC2626",
+        },
+      }}
+    >
+      <NativeTabs.Trigger name="calls">
+        <NativeTabs.Trigger.Label>calls</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon md="phone" />
       </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
-        />
+      <NativeTabs.Trigger name="clients">
+        <NativeTabs.Trigger.Label>Clients</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon md="people" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>Accueil</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon md="home" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="deals">
+        <NativeTabs.Trigger.Label>deals</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon md="paid" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="tasks">
+        <NativeTabs.Trigger.Label>tasks</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon md="check" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );
