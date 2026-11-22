@@ -1,12 +1,8 @@
-import {
-    CreateUpdateLeadDto,
-    LeadDto,
-    LeadRequestDto,
-    LeadSource,
-    LeadStatus,
-} from ".";
 import { PagedResultDto } from "../abp";
 import { api } from "../api";
+import { LeadSource } from "./lead-source.enum";
+import { LeadStatus } from "./lead-status.enum";
+import { CreateUpdateLeadDto, LeadDto, LeadRequestDto } from "./models";
 
 class LeadsService {
   private readonly endpoint = "/app/leads"; //TODO

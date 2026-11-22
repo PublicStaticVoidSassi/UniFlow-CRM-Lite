@@ -1,67 +1,256 @@
-import { AnimatedSplashOverlay } from "@/components/animated-icon";
-import AppTabs from "@/components/app-tabs";
-import * as NavigationBar from "expo-navigation-bar";
-import {
-  DarkTheme,
-  DefaultTheme,
-  SplashScreen,
-  ThemeProvider,
-} from "expo-router";
-import { useEffect } from "react";
-import { Platform, Pressable, Text, useColorScheme, View } from "react-native";
-import { PaperProvider } from "react-native-paper";
-
+import { Ionicons } from "@expo/vector-icons";
+import { router, usePathname } from "expo-router";
+import { Drawer } from "expo-router/drawer";
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import "../global.css";
 
-SplashScreen.preventAutoHideAsync();
+type MenuItem = {
+  title: string;
+  description: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  route: string;
+};
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  useEffect(() => {
-    if (Platform.OS === "android") {
-      NavigationBar.setVisibilityAsync("hidden");
-      // NavigationBar.  setBehaviorAsync("overlay-swipe");
-    }
-  }, []);
+type MenuSection = {
+  title: string;
+  items: MenuItem[];
+};
+
+const MENU_SECTIONS: MenuSection[] = [
+  {
+    title: "WORKSPACE",
+    items: [
+      {
+        title: "Accueil",
+        description: "Overview and statistics",
+        icon: "grid-outline",
+        route: "/(tabs)",
+      },
+      {
+        title: "Analytics",
+        description: "detailed statistics",
+        icon: "grid-outline",
+        route: "/(tabs)/Analytics",
+      },
+    ],
+  },
+  {
+    title: "RELATIONSHIP MANAGEMENT",
+    items: [
+      {
+        title: "Prospects",
+        description: "Manage potential clients",
+        icon: "people-outline",
+        route: "/(tabs)/prospects",
+      },
+      {
+        title: "Contacts",
+        description: "Manage clients",
+        icon: "people-outline",
+        route: "/(tabs)/contacts",
+      },
+      {
+        title: "Accounts",
+        description: "Manage companies",
+        icon: "people-outline",
+        route: "/(tabs)/accounts",
+      },
+    ],
+  },
+  {
+    title: "PRODUCTIVITY",
+    items: [
+      {
+        title: "Tasks",
+        description: "Your pending activities",
+        icon: "checkbox-outline",
+        route: "/(tabs)/tasks",
+      },
+      {
+        title: "Calls",
+        description: "Your pending calls",
+        icon: "checkbox-outline",
+        route: "/(tabs)/tasks",
+      },
+      {
+        title: "Meetings",
+        description: "Your pending meetings",
+        icon: "checkbox-outline",
+        route: "/(tabs)/tasks",
+      },
+      {
+        title: "Emails",
+        description: "Electronic mail",
+        icon: "checkbox-outline",
+        route: "/(tabs)/tasks",
+      },
+    ],
+  },
+];
+
+function DrawerHeader() {
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <PaperProvider>
-        <AnimatedSplashOverlay />
-        <HeaderWidget />
-        <AppTabs />
-      </PaperProvider>
-    </ThemeProvider>
+    <View className="px-5 pt-14 pb-6 border-b border-gray-100">
+      <View className="flex-row items-center gap-3">
+        <Image
+          source={require("@/assets/images/splash-icon.png")}
+          className="w-11 h-11"
+          resizeMode="contain"
+        />
+
+        <Text className="text-3xl font-extrabold text-[#1E293B]">
+          U-CRM Lite
+        </Text>
+      </View>
+
+      <View className="mt-6 flex-row items-center gap-3 bg-gray-50 p-3 rounded-xl">
+        <View className="w-10 h-10 rounded-full bg-red-100 items-center justify-center">
+          <Ionicons name="person" size={20} color="#DC2626" />
+        </View>
+
+        <View className="flex-1">
+          <Text className="font-bold text-[#1E293B]">Welcome back!</Text>
+          <Text className="text-xs text-gray-500">Manage your workspace</Text>
+        </View>
+      </View>
+    </View>
   );
 }
 
-function HeaderWidget() {
-  function ProfilePicture() {
-    return (
-      <Pressable className="relative w-12 h-12 rounded-full bg-red-100 items-center justify-center">
-        <Text className="font-bold text-red-700">AS</Text>
-        <View className="absolute right-0 top-0 w-3 h-3 bg-red-500 rounded-full border-2 border-white" />
-      </Pressable>
-    );
-  }
+function DrawerSection({
+  section,
+  pathname,
+}: {
+  section: MenuSection;
+  pathname: string;
+}) {
   return (
-    <>
-      <View className="flex-row items-center justify-between mt-4 mb-8">
-        <View>
-          {/* <Text className="text-xs font-semibold tracking-widest text-slate-400">
-            ESPACE COMMERCIAL
-          </Text> */}
-
-          <Text className="text-3xl font-bold text-[#1E293B] mt-2">
-            Bonjour 👋
-          </Text>
-          {/* 
-          <Text className="text-sm text-slate-500 mt-1">
-            Voici votre activité commerciale.
-          </Text> */}
-        </View>
-
-        <ProfilePicture />
+    <View className="mb-5">
+      <View className="flex-row items-center gap-3 px-5 mb-3">
+        <Text className="text-[10px] font-extrabold tracking-widest text-gray-400">
+          {section.title}
+        </Text>
+        <View className="flex-1 h-px bg-gray-100" />
       </View>
-    </>
+
+      {section.items.map((item) => {
+        const focused =
+          item.route === "/(tabs)"
+            ? pathname.endsWith("/(tabs)") || pathname === "/"
+            : pathname.endsWith(item.route.replace("/(tabs)", ""));
+
+        return (
+          <Pressable
+            key={item.route}
+            onPress={() => router.navigate(item.route as never)}
+            className={`mx-3 mb-1 px-3 py-3 rounded-xl ${
+              focused ? "bg-red-50" : "active:bg-gray-50"
+            }`}
+          >
+            <View className="flex-row items-center gap-3">
+              <View
+                className={`w-10 h-10 rounded-xl items-center justify-center ${
+                  focused ? "bg-red-100" : "bg-gray-50"
+                }`}
+              >
+                <Ionicons
+                  name={item.icon}
+                  size={20}
+                  color={focused ? "#DC2626" : "#64748B"}
+                />
+              </View>
+
+              <View className="flex-1">
+                <Text
+                  className={`text-sm font-bold ${
+                    focused ? "text-red-600" : "text-slate-700"
+                  }`}
+                >
+                  {item.title}
+                </Text>
+                <Text className="text-[11px] text-gray-400 mt-0.5">
+                  {item.description}
+                </Text>
+              </View>
+
+              {focused && (
+                <View className="w-1.5 h-1.5 rounded-full bg-red-600" />
+              )}
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function DrawerFooter() {
+  return (
+    <View className="px-5 pb-8 pt-4 border-t border-gray-100">
+      <Pressable className="flex-row items-center gap-3 py-3">
+        <Ionicons name="help-circle-outline" size={20} color="#64748B" />
+        <Text className="text-sm font-medium text-gray-600">
+          Help & Support
+        </Text>
+      </Pressable>
+
+      <View className="mt-3">
+        <Text className="text-xs text-gray-400 text-center">
+          UniFlow CRM Lite
+        </Text>
+        <Text className="text-[10px] text-gray-300 text-center mt-1">
+          Aimen Sassi
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+export default function RootLayout() {
+  const pathname = usePathname();
+
+  return (
+    <Drawer
+      screenOptions={{
+        headerShown: false,
+        drawerType: "front",
+        drawerStyle: {
+          width: 300,
+          backgroundColor: "#FFFFFF",
+        },
+        overlayColor: "rgba(15, 23, 42, 0.35)",
+        swipeEdgeWidth: 50,
+        swipeMinDistance: 10,
+      }}
+      drawerContent={() => (
+        <View className="flex-1 bg-white">
+          <DrawerHeader />
+
+          <ScrollView
+            className="flex-1"
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingTop: 20, paddingBottom: 20 }}
+          >
+            {MENU_SECTIONS.map((section) => (
+              <DrawerSection
+                key={section.title}
+                section={section}
+                pathname={pathname}
+              />
+            ))}
+          </ScrollView>
+
+          <DrawerFooter />
+        </View>
+      )}
+    >
+      <Drawer.Screen
+        name="(tabs)"
+        options={{
+          title: "Accueil",
+          drawerLabel: "Accueil",
+        }}
+      />
+    </Drawer>
   );
 }

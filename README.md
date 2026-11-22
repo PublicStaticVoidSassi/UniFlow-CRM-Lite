@@ -1,56 +1,36 @@
-# Welcome to your Expo app 👋
+# U-CRM Lite
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+![App Icon](assets/images/splash-icon.png)
 
-## Get started
+**U-CRM Lite** is a mobile client and alternative to the UniFlow CRM web application, built with **React Native**.
 
-1. Install dependencies
+The project aims to bring UniFlow CRM's core functionality to mobile devices while extending the experience with mobile-specific capabilities.
 
-   ```bash
-   npm install
-   ```
+![App Demo](demo/demo.gif)
 
-2. Start the app
+🚧 **Status: Work in Progress**
 
-   ```bash
-   npx expo start
-   ```
+## Planned Features
 
-In the output, you'll find options to open the app in a
+In addition to the functionality available in the web application, U-CRM Lite aims to introduce mobile-exclusive features:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- **Push Notifications** – Stay up to date with CRM activities and important events.
+- **Alerts & Reminders** – Receive timely alerts about tasks, follow-ups, and customer interactions.
+- **Phone Integration** – Initiate phone calls directly from the application.
+- **Mobile CRM Access** – Manage CRM data and interactions on the go.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Tech Stack
 
-## Get a fresh project
+- React Native
+- TypeScript
+- Expo
 
-When you're ready, run:
+## Project Status
 
-```bash
-npm run reset-project
-```
+U-CRM Lite is currently under active development. Features, UI components, and integrations are subject to change.
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+More functionality will be introduced as development progresses.
 
-### Other setup steps
+---
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+*Part of the UniFlow ecosystem.*

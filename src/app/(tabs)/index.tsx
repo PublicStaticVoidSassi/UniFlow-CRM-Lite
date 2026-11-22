@@ -1,3 +1,4 @@
+import { Link } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import {
   ArrowUpRight,
@@ -22,6 +23,7 @@ const stats = [
     icon: UserRoundSearch,
     color: "#DC2626",
     bg: "bg-red-50",
+    link: "/prospects",
   },
   {
     title: "Clients",
@@ -29,6 +31,7 @@ const stats = [
     icon: Users,
     color: "#16A34A",
     bg: "bg-green-50",
+    link: "/clients",
   },
   {
     title: "Opportunités",
@@ -36,6 +39,7 @@ const stats = [
     icon: Handshake,
     color: "#D97706",
     bg: "bg-amber-50",
+    link: "/deals",
   },
   {
     title: "Tâches",
@@ -43,6 +47,7 @@ const stats = [
     icon: ClipboardCheck,
     color: "#7C3AED",
     bg: "bg-purple-50",
+    link: "/tasks",
   },
 ];
 
@@ -101,14 +106,6 @@ const leads = [
   },
 ];
 
-function ProfilePicture() {
-  return (
-    <Pressable className="relative w-12 h-12 rounded-full bg-red-100 items-center justify-center">
-      <Text className="font-bold text-red-700">AS</Text>
-      <View className="absolute right-0 top-0 w-3 h-3 bg-red-500 rounded-full border-2 border-white" />
-    </Pressable>
-  );
-}
 function StatisticsWidget() {
   return (
     <>
@@ -119,28 +116,32 @@ function StatisticsWidget() {
           const Icon = stat.icon;
 
           return (
-            <View
-              key={stat.title}
-              className="bg-white rounded-2xl p-4 flex-1 min-w-[45%] border border-slate-100"
+            <Link
+              className="bg-white rounded-2xl p-5 flex-1 min-w-[45%] border border-slate-100"
               style={{
                 elevation: 1,
                 shadowColor: "#000",
-                shadowOpacity: 0.03,
+                shadowOpacity: 1,
                 shadowRadius: 5,
               }}
+              key={stat.title}
+              href={stat.link}
             >
-              <View
-                className={`w-11 h-11 rounded-xl items-center justify-center ${stat.bg}`}
-              >
-                <Icon size={21} color={stat.color} />
+              <View className="w-full flex items-center">
+                <View
+                  className={`w-11 h-11 rounded-xl items-center justify-center m-4 `}
+                >
+                  <Icon size={50} color={stat.color} />
+                </View>
+                <View className="w-full flex flex-row items-center justify-around">
+                  <Text className="text-2xl font-bold text-[#1E293B]">
+                    {stat.value}
+                  </Text>
+
+                  <Text className="text-slate-500">{stat.title}</Text>
+                </View>
               </View>
-
-              <Text className="text-2xl font-bold text-[#1E293B] mt-4">
-                {stat.value}
-              </Text>
-
-              <Text className="text-sm text-slate-500 mt-1">{stat.title}</Text>
-            </View>
+            </Link>
           );
         })}
       </View>
@@ -178,7 +179,6 @@ function QuickActionWidget() {
 function TasksWidget() {
   return (
     <>
-      {" "}
       <SectionTitle title="Mes tâches" />
       <View className="bg-white rounded-2xl border border-slate-100 mb-8 px-4">
         {tasks.map((task, index) => (
@@ -214,7 +214,6 @@ function TasksWidget() {
 function RecentLeadsWidget() {
   return (
     <>
-      {" "}
       <View className="flex-row items-center justify-between mb-4">
         <Text className="text-lg font-bold text-[#1E293B]">
           Derniers prospects
@@ -255,29 +254,7 @@ function RecentLeadsWidget() {
     </>
   );
 }
-function HeaderWidget() {
-  return (
-    <>
-      <View className="flex-row items-center justify-between mt-4 mb-8">
-        <View>
-          <Text className="text-xs font-semibold tracking-widest text-slate-400">
-            ESPACE COMMERCIAL
-          </Text>
 
-          <Text className="text-3xl font-bold text-[#1E293B] mt-2">
-            Bonjour 👋
-          </Text>
-
-          <Text className="text-sm text-slate-500 mt-1">
-            Voici votre activité commerciale.
-          </Text>
-        </View>
-
-        <ProfilePicture />
-      </View>
-    </>
-  );
-}
 export default function HomeScreen() {
   return (
     <View className="flex-1 bg-[#F8F9FB]">
@@ -288,9 +265,6 @@ export default function HomeScreen() {
         contentContainerClassName="p-5 pb-12"
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
-        <HeaderWidget />
-
         {/* Revenue */}
         <TotalRevenue />
 

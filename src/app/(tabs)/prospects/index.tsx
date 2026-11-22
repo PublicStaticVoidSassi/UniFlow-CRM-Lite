@@ -1,4 +1,4 @@
-import { leadsService, LeadDto } from "@/proxy/leads";
+import { LeadDto, LeadSource, leadsService, LeadStatus } from "@/proxy/leads";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -87,7 +87,12 @@ export default function LeadsScreen() {
 
   const getCellValue = (lead: LeadDto, key: ColumnKey) => {
     const value = lead[key];
-
+    if (key === "status") {
+      return LeadStatus[value as number];
+    }
+    if (key === "source") {
+      return LeadSource[value as number];
+    }
     if (value === null || value === undefined || value === "") {
       return "—";
     }
@@ -135,7 +140,7 @@ export default function LeadsScreen() {
         <Pressable
           onPress={fetchLeads}
           disabled={loading}
-          className="rounded-lg border border-gray-200 bg-white px-3 py-2"
+          className="disabled: rounded-lg border border-gray-200 bg-white px-3 py-2"
         >
           <Text className="text-sm font-semibold text-red-600">Refresh</Text>
         </Pressable>
@@ -145,9 +150,7 @@ export default function LeadsScreen() {
         {loading ? (
           <View className="flex-1 items-center justify-center">
             <ActivityIndicator size="large" color="#DC2626" />
-            <Text className="mt-3 text-sm text-gray-500">
-              Loading leads...
-            </Text>
+            <Text className="mt-3 text-sm text-gray-500">Loading leads...</Text>
           </View>
         ) : leads.length === 0 ? (
           <View className="flex-1 items-center justify-center px-6">
@@ -224,30 +227,33 @@ export default function LeadsScreen() {
       </View>
 
       <View className="mt-3 shrink-0 rounded-xl border border-gray-200 bg-white px-3 py-3">
-        <View className="flex-row flex-wrap items-center justify-between gap-3">
-          <View className="flex-row items-center gap-2">
-            <Text className="text-xs text-gray-500">Rows:</Text>
-
-            {PAGE_SIZE_OPTIONS.map((size) => (
-              <Pressable
-                key={size}
-                onPress={() => changePageSize(size)}
-                className={`rounded-lg px-2.5 py-1.5 ${
-                  itemsPerPage === size ? "bg-red-600" : "bg-gray-100"
-                }`}
-              >
-                <Text
-                  className={`text-xs font-semibold ${
-                    itemsPerPage === size ? "text-white" : "text-gray-600"
+        <View className="flex flex-row flex-wrap items-center justify-between  w-full">
+          <View className="flex flex-row justify-between items-center mb-5 w-full">
+            <Text className="text-l text-gray-500 flex items-center">
+              Rows:
+            </Text>
+            <View className="flex flex-row gap-2">
+              {PAGE_SIZE_OPTIONS.map((size) => (
+                <Pressable
+                  key={size}
+                  onPress={() => changePageSize(size)}
+                  className={`rounded-lg px-2.5 py-1.5 ${
+                    itemsPerPage === size ? "bg-red-600" : "bg-gray-100"
                   }`}
                 >
-                  {size}
-                </Text>
-              </Pressable>
-            ))}
+                  <Text
+                    className={`text-xs font-semibold ${
+                      itemsPerPage === size ? "text-white" : "text-gray-600"
+                    }`}
+                  >
+                    {size}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
           </View>
 
-          <View className="flex-row items-center gap-3">
+          <View className="flex flex-row justify-between items-center w-full">
             <Pressable
               disabled={page === 0 || loading}
               onPress={() => setPage((current) => Math.max(0, current - 1))}
@@ -274,9 +280,7 @@ export default function LeadsScreen() {
                 setPage((current) => Math.min(totalPages - 1, current + 1))
               }
               className={`rounded-lg px-3 py-2 ${
-                page >= totalPages - 1 || loading
-                  ? "bg-gray-100"
-                  : "bg-red-50"
+                page >= totalPages - 1 || loading ? "bg-gray-100" : "bg-red-50"
               }`}
             >
               <Text
