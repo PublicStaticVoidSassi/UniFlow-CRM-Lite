@@ -1,7 +1,15 @@
+
+
 import { Ionicons } from "@expo/vector-icons";
 import { router, usePathname } from "expo-router";
 import { Drawer } from "expo-router/drawer";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import "../global.css";
 
 type MenuItem = {
@@ -28,8 +36,8 @@ const MENU_SECTIONS: MenuSection[] = [
       },
       {
         title: "Analytics",
-        description: "detailed statistics",
-        icon: "grid-outline",
+        description: "Detailed statistics",
+        icon: "analytics-outline",
         route: "/(tabs)/Analytics",
       },
     ],
@@ -46,13 +54,13 @@ const MENU_SECTIONS: MenuSection[] = [
       {
         title: "Contacts",
         description: "Manage clients",
-        icon: "people-outline",
+        icon: "person-outline",
         route: "/(tabs)/contacts",
       },
       {
         title: "Accounts",
         description: "Manage companies",
-        icon: "people-outline",
+        icon: "business-outline",
         route: "/(tabs)/accounts",
       },
     ],
@@ -69,20 +77,20 @@ const MENU_SECTIONS: MenuSection[] = [
       {
         title: "Calls",
         description: "Your pending calls",
-        icon: "checkbox-outline",
-        route: "/(tabs)/tasks",
+        icon: "call-outline",
+        route: "/(tabs)/calls",
       },
       {
         title: "Meetings",
         description: "Your pending meetings",
-        icon: "checkbox-outline",
-        route: "/(tabs)/tasks",
+        icon: "calendar-outline",
+        route: "/(tabs)/meetings",
       },
       {
         title: "Emails",
         description: "Electronic mail",
-        icon: "checkbox-outline",
-        route: "/(tabs)/tasks",
+        icon: "mail-outline",
+        route: "/(tabs)/emails",
       },
     ],
   },
@@ -109,8 +117,12 @@ function DrawerHeader() {
         </View>
 
         <View className="flex-1">
-          <Text className="font-bold text-[#1E293B]">Welcome back!</Text>
-          <Text className="text-xs text-gray-500">Manage your workspace</Text>
+          <Text className="font-bold text-[#1E293B]">
+            Welcome back!
+          </Text>
+          <Text className="text-xs text-gray-500">
+            Manage your workspace
+          </Text>
         </View>
       </View>
     </View>
@@ -130,28 +142,28 @@ function DrawerSection({
         <Text className="text-[10px] font-extrabold tracking-widest text-gray-400">
           {section.title}
         </Text>
+
         <View className="flex-1 h-px bg-gray-100" />
       </View>
 
       {section.items.map((item) => {
+        const normalizedRoute = item.route.replace("/(tabs)", "");
         const focused =
-          item.route === "/(tabs)"
-            ? pathname.endsWith("/(tabs)") || pathname === "/"
-            : pathname.endsWith(item.route.replace("/(tabs)", ""));
+          normalizedRoute === ""
+            ? pathname === "/" || pathname === "/(tabs)"
+            : pathname.endsWith(normalizedRoute);
 
         return (
           <Pressable
-            key={item.route}
+            key={item.title}
             onPress={() => router.navigate(item.route as never)}
-            className={`mx-3 mb-1 px-3 py-3 rounded-xl ${
-              focused ? "bg-red-50" : "active:bg-gray-50"
-            }`}
+            className={`mx-3 mb-1 px-3 py-3 rounded-xl ${focused ? "bg-red-50" : "active:bg-gray-50"
+              }`}
           >
             <View className="flex-row items-center gap-3">
               <View
-                className={`w-10 h-10 rounded-xl items-center justify-center ${
-                  focused ? "bg-red-100" : "bg-gray-50"
-                }`}
+                className={`w-10 h-10 rounded-xl items-center justify-center ${focused ? "bg-red-100" : "bg-gray-50"
+                  }`}
               >
                 <Ionicons
                   name={item.icon}
@@ -162,12 +174,12 @@ function DrawerSection({
 
               <View className="flex-1">
                 <Text
-                  className={`text-sm font-bold ${
-                    focused ? "text-red-600" : "text-slate-700"
-                  }`}
+                  className={`text-sm font-bold ${focused ? "text-red-600" : "text-slate-700"
+                    }`}
                 >
                   {item.title}
                 </Text>
+
                 <Text className="text-[11px] text-gray-400 mt-0.5">
                   {item.description}
                 </Text>
@@ -188,7 +200,12 @@ function DrawerFooter() {
   return (
     <View className="px-5 pb-8 pt-4 border-t border-gray-100">
       <Pressable className="flex-row items-center gap-3 py-3">
-        <Ionicons name="help-circle-outline" size={20} color="#64748B" />
+        <Ionicons
+          name="help-circle-outline"
+          size={20}
+          color="#64748B"
+        />
+
         <Text className="text-sm font-medium text-gray-600">
           Help & Support
         </Text>
@@ -198,6 +215,7 @@ function DrawerFooter() {
         <Text className="text-xs text-gray-400 text-center">
           UniFlow CRM Lite
         </Text>
+
         <Text className="text-[10px] text-gray-300 text-center mt-1">
           Aimen Sassi
         </Text>
@@ -229,7 +247,10 @@ export default function RootLayout() {
           <ScrollView
             className="flex-1"
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingTop: 20, paddingBottom: 20 }}
+            contentContainerStyle={{
+              paddingTop: 20,
+              paddingBottom: 20,
+            }}
           >
             {MENU_SECTIONS.map((section) => (
               <DrawerSection
@@ -254,3 +275,4 @@ export default function RootLayout() {
     </Drawer>
   );
 }
+

@@ -2,7 +2,7 @@
 
 # dependencies
 node_modules/
-
+.vscode/
 # Expo
 .expo/
 dist/
@@ -40,4 +40,3 @@ example
 
 # generated native folders
 /ios
-/android

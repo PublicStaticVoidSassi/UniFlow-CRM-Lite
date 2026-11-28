@@ -1,4 +1,5 @@
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
+import { Pfp } from '@/components/pfp';
 import AppTabs from "@/components/app-tabs";
 import { DrawerActions } from "@react-navigation/native";
 import * as NavigationBar from "expo-navigation-bar";
@@ -50,7 +51,7 @@ function HeaderWidget() {
   };
 
   return (
-    <View className="flex-row items-center justify-between mt-4 px-4 pt-5">
+    <View className="flex-row items-center justify-between mt-4 px-4 py-1 shadow-lg">
       <Pressable onPress={openDrawer}>
         <Image
           source={require("@/assets/images/splash-icon.png")}
@@ -60,11 +61,8 @@ function HeaderWidget() {
       </Pressable>
 
       <Text className="font-bold text-3xl">U-CRM Lite</Text>
+      <Pfp name="admin" />
 
-      <Pressable className="relative w-12 h-12 rounded-full bg-red-100 items-center justify-center">
-        <Text className="font-bold text-red-700">AS</Text>
-        <View className="absolute right-0 top-0 w-3 h-3 bg-red-500 rounded-full border-2 border-white" />
-      </Pressable>
     </View>
   );
 }

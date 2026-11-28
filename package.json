@@ -7,6 +7,7 @@
     "@expo/vector-icons": "^15.1.1",
     "@react-navigation/native": "^7.5.2",
     "axios": "^1.21.1",
+    "axios-cookiejar-support": "^7.0.0",
     "expo": "^58.0.0",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
@@ -35,17 +36,21 @@
     "react-native-svg": "15.16.0",
     "react-native-web": "~0.21.0",
     "react-native-worklets": "0.13.0",
+    "tough-cookie": "^6.1.0",
     "uniwind": "^1.13.0"
   },
   "devDependencies": {
+    "@hey-api/openapi-ts": "^0.99.0",
     "@tailwindcss/postcss": "4.1.12",
     "@types/react": "~19.3.0",
     "lightningcss": "1.30.1",
     "postcss": "8.5.33",
+    "prettier": "^3.10.1",
     "tailwindcss": "4.1.12",
     "typescript": "~6.0.3"
   },
   "scripts": {
+    "generate-proxy":"NODE_TLS_REJECT_UNAUTHORIZED=0 openapi-ts",
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo run:android",

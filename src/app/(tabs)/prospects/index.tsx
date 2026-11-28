@@ -1,4 +1,7 @@
-import { LeadDto, LeadSource, leadsService, LeadStatus } from "@/proxy/leads";
+
+import { Pfp } from "@/components/pfp";
+import { leadsService, LeadDto, LeadSource, LeadStatus } from "@/proxy/leads";
+import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -15,6 +18,7 @@ import {
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
 
 const COLUMNS = [
+  { key: "pfp", label: "", width: 70 },
   { key: "firstName", label: "First name", width: 140 },
   { key: "lastName", label: "Last name", width: 140 },
   { key: "phone", label: "Phone", width: 150 },
@@ -24,6 +28,16 @@ const COLUMNS = [
 ] as const;
 
 type ColumnKey = (typeof COLUMNS)[number]["key"];
+
+function openLeadDetails(lead: LeadDto) {
+  router.push({
+    pathname: '/(tabs)/prospects/[id]',
+    params: { id: lead.id!.toString() },
+  });
+}
+
+
+
 
 export default function LeadsScreen() {
   const [leads, setLeads] = useState<LeadDto[]>([]);
@@ -42,12 +56,12 @@ export default function LeadsScreen() {
 
     try {
       const result = await leadsService.getList({
-        skipCount: page * itemsPerPage,
-        maxResultCount: itemsPerPage,
+        SkipCount: page * itemsPerPage,
+        MaxResultCount: itemsPerPage,
         filter,
-        sorting: "",
+        Sorting: "",
       });
-
+      console.log(result);
       setLeads(result.items ?? []);
       setTotalCount(result.totalCount ?? 0);
     } catch (error) {
@@ -92,6 +106,9 @@ export default function LeadsScreen() {
     }
     if (key === "source") {
       return LeadSource[value as number];
+    }
+    if (key === "pfp") {
+      return <Pfp name={`${lead.firstName} ${lead.lastName}`} />
     }
     if (value === null || value === undefined || value === "") {
       return "—";
@@ -191,10 +208,10 @@ export default function LeadsScreen() {
                 {leads.map((lead, index) => (
                   <Pressable
                     key={lead.id ?? index}
-                    onPress={() => openCallDialog(lead)}
-                    className={`flex-row border-b border-gray-100 ${
-                      index % 2 === 0 ? "bg-white" : "bg-gray-50/60"
-                    } active:bg-red-50`}
+                    onPress={() => openLeadDetails(lead)}
+                    onLongPress={() => openCallDialog(lead)}
+                    className={`flex-row border-b border-gray-100 ${index % 2 === 0 ? "bg-white" : "bg-gray-50/60"
+                      } active:bg-red-50`}
                   >
                     {COLUMNS.map((column) => (
                       <View
@@ -237,14 +254,12 @@ export default function LeadsScreen() {
                 <Pressable
                   key={size}
                   onPress={() => changePageSize(size)}
-                  className={`rounded-lg px-2.5 py-1.5 ${
-                    itemsPerPage === size ? "bg-red-600" : "bg-gray-100"
-                  }`}
+                  className={`rounded-lg px-2.5 py-1.5 ${itemsPerPage === size ? "bg-red-600" : "bg-gray-100"
+                    }`}
                 >
                   <Text
-                    className={`text-xs font-semibold ${
-                      itemsPerPage === size ? "text-white" : "text-gray-600"
-                    }`}
+                    className={`text-xs font-semibold ${itemsPerPage === size ? "text-white" : "text-gray-600"
+                      }`}
                   >
                     {size}
                   </Text>
@@ -257,14 +272,12 @@ export default function LeadsScreen() {
             <Pressable
               disabled={page === 0 || loading}
               onPress={() => setPage((current) => Math.max(0, current - 1))}
-              className={`rounded-lg px-3 py-2 ${
-                page === 0 || loading ? "bg-gray-100" : "bg-red-50"
-              }`}
+              className={`rounded-lg px-3 py-2 ${page === 0 || loading ? "bg-gray-100" : "bg-red-50"
+                }`}
             >
               <Text
-                className={`text-sm font-semibold ${
-                  page === 0 || loading ? "text-gray-300" : "text-red-600"
-                }`}
+                className={`text-sm font-semibold ${page === 0 || loading ? "text-gray-300" : "text-red-600"
+                  }`}
               >
                 Previous
               </Text>
@@ -279,16 +292,14 @@ export default function LeadsScreen() {
               onPress={() =>
                 setPage((current) => Math.min(totalPages - 1, current + 1))
               }
-              className={`rounded-lg px-3 py-2 ${
-                page >= totalPages - 1 || loading ? "bg-gray-100" : "bg-red-50"
-              }`}
+              className={`rounded-lg px-3 py-2 ${page >= totalPages - 1 || loading ? "bg-gray-100" : "bg-red-50"
+                }`}
             >
               <Text
-                className={`text-sm font-semibold ${
-                  page >= totalPages - 1 || loading
-                    ? "text-gray-300"
-                    : "text-red-600"
-                }`}
+                className={`text-sm font-semibold ${page >= totalPages - 1 || loading
+                  ? "text-gray-300"
+                  : "text-red-600"
+                  }`}
               >
                 Next
               </Text>
@@ -342,9 +353,8 @@ export default function LeadsScreen() {
               <Pressable
                 onPress={handleCall}
                 disabled={!selectedLead?.phone}
-                className={`rounded-lg px-4 py-3 ${
-                  selectedLead?.phone ? "bg-red-600" : "bg-gray-300"
-                }`}
+                className={`rounded-lg px-4 py-3 ${selectedLead?.phone ? "bg-red-600" : "bg-gray-300"
+                  }`}
               >
                 <Text className="font-semibold text-white">Call</Text>
               </Pressable>
