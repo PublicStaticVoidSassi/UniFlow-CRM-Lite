@@ -1,45 +1,17 @@
-import { AnimatedSplashOverlay } from "@/components/animated-icon";
-import { Pfp } from '@/components/pfp';
 import AppTabs from "@/components/app-tabs";
+import { Pfp } from "@/components/pfp";
 import { DrawerActions } from "@react-navigation/native";
-import * as NavigationBar from "expo-navigation-bar";
-import {
-  DarkTheme,
-  DefaultTheme,
-  SplashScreen,
-  ThemeProvider,
-  useRootNavigation,
-} from "expo-router";
-import { useEffect } from "react";
-import {
-  Image,
-  Platform,
-  Pressable,
-  Text,
-  useColorScheme,
-  View,
-} from "react-native";
-import { PaperProvider } from "react-native-paper";
+import { SplashScreen, useRootNavigation } from "expo-router";
+import { Image, Pressable, Text, View } from "react-native";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
-  useEffect(() => {
-    if (Platform.OS === "android") {
-      NavigationBar.setVisibilityAsync("hidden");
-    }
-  }, []);
-
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <PaperProvider>
-        <AnimatedSplashOverlay />
-        <HeaderWidget />
-        <AppTabs />
-      </PaperProvider>
-    </ThemeProvider>
+    <>
+      <HeaderWidget />
+      <AppTabs />
+    </>
   );
 }
 
@@ -62,7 +34,6 @@ function HeaderWidget() {
 
       <Text className="font-bold text-3xl">U-CRM Lite</Text>
       <Pfp name="admin" />
-
     </View>
   );
 }

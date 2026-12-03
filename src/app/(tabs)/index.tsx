@@ -26,12 +26,12 @@ const stats = [
     link: "/prospects",
   },
   {
-    title: "Clients",
+    title: "Contacts",
     value: "64",
     icon: Users,
     color: "#16A34A",
     bg: "bg-green-50",
-    link: "/clients",
+    link: "/Contacts",
   },
   {
     title: "Opportunités",
@@ -39,7 +39,7 @@ const stats = [
     icon: Handshake,
     color: "#D97706",
     bg: "bg-amber-50",
-    link: "/deals",
+    link: "/opportunities",
   },
   {
     title: "Tâches",
@@ -110,7 +110,6 @@ function StatisticsWidget() {
   return (
     <>
       <SectionTitle title="Vue d'ensemble" />
-
       <View className="flex-row flex-wrap gap-3 mb-8">
         {stats.map((stat) => {
           const Icon = stat.icon;
@@ -125,6 +124,7 @@ function StatisticsWidget() {
                 shadowRadius: 5,
               }}
               key={stat.title}
+              //@ts-ignore
               href={stat.link}
             >
               <View className="w-full flex items-center">

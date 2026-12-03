@@ -1,3 +1,4 @@
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { NativeTabs } from "expo-router/native-tabs";
 
 export default function AppTabs() {
@@ -13,36 +14,65 @@ export default function AppTabs() {
       labelStyle={{
         default: {
           color: "#6B7280",
-          size: 10,
+          fontSize: 10,
         },
         selected: {
           color: "#DC2626",
-          size: 10,
+          fontSize: 10,
         },
       }}
     >
-      <NativeTabs.Trigger name="calls">
-        {/* <NativeTabs.Trigger.Icon md="phone" />r */}
-        <NativeTabs.Trigger.Label>Calls</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger name="accounts">
+        <NativeTabs.Trigger.Icon
+          src={
+            <NativeTabs.Trigger.VectorIcon
+              family={MaterialIcons}
+              name="phone"
+            />
+          }
+        />
+        <NativeTabs.Trigger.Label>Accounts</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="prospects">
-        {/* <NativeTabs.Trigger.Icon md="people" /> */}
+        <NativeTabs.Trigger.Icon
+          src={
+            <NativeTabs.Trigger.VectorIcon
+              family={MaterialIcons}
+              name="people"
+            />
+          }
+        />
         <NativeTabs.Trigger.Label>Prospects</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="index">
-        {/* <NativeTabs.Trigger.Icon md="home" /> */}
+        <NativeTabs.Trigger.Icon
+          src={
+            <NativeTabs.Trigger.VectorIcon family={MaterialIcons} name="home" />
+          }
+        />
         <NativeTabs.Trigger.Label>Accueil</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="deals">
-        {/* <NativeTabs.Trigger.Icon md="paid" /> */}
+        <NativeTabs.Trigger.Icon
+          src={
+            <NativeTabs.Trigger.VectorIcon family={MaterialIcons} name="paid" />
+          }
+        />
         <NativeTabs.Trigger.Label>Deals</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="tasks">
-        {/* <NativeTabs.Trigger.Icon md="check" /> */}
+        <NativeTabs.Trigger.Icon
+          src={
+            <NativeTabs.Trigger.VectorIcon
+              family={MaterialIcons}
+              name="check"
+            />
+          }
+        />
         <NativeTabs.Trigger.Label>Tasks</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>

@@ -1,16 +1,14 @@
 import {
-  LeadsService,
   UniFlowCrmLeadsCreateUpdateLeadDto as CreateUpdateLeadDto,
   UniFlowCrmLeadsLeadDto as LeadDto,
+  LeadsService,
 } from "@/_api";
-import { PagedResultDto } from '../abp';
 
 interface LeadQueryDto {
   filter?: string;
   Sorting?: string;
   SkipCount?: number;
   MaxResultCount?: number;
-
 }
 
 class leadsService {
@@ -18,39 +16,37 @@ class leadsService {
     await LeadsService.delete({ id });
   }
   public static async get(id: string): Promise<LeadDto> {
-
-    const data = (await LeadsService.get({ id }));
-    if (typeof (data) == 'undefined') {
+    const data = await LeadsService.get({ id });
+    if (typeof data == "undefined") {
       throw new Error("Proxy Error");
     }
     return data;
   }
-  public static async update(props: { id: string, uniFlowCrmLeadsCreateUpdateLeadDto?: CreateUpdateLeadDto }): Promise<LeadDto> {
-
+  public static async update(props: {
+    id: string;
+    uniFlowCrmLeadsCreateUpdateLeadDto?: CreateUpdateLeadDto;
+  }): Promise<LeadDto> {
     const data = (await LeadsService.update(props)).data;
-    if (typeof (data) == 'undefined') {
+    if (typeof data == "undefined") {
       throw new Error("Proxy Error");
     }
     return data;
   }
   public static async getList(query: LeadQueryDto) {
-    return (await LeadsService.getList(query));
-    // const data = (await LeadsService.getList(query)).data;
-    // if (typeof (data) == 'undefined') {
-    //   throw new Error("Proxy Error");
-    // }
-    // return { ...data } as PagedResultDto<LeadDto>;
+    return await LeadsService.getList(query);
   }
-  public static async create(uniFlowCrmLeadsCreateUpdateLeadDto: CreateUpdateLeadDto) {
-
-    const data = (await LeadsService.create({ uniFlowCrmLeadsCreateUpdateLeadDto })).data;
-    if (typeof (data) == 'undefined') {
+  public static async create(
+    uniFlowCrmLeadsCreateUpdateLeadDto: CreateUpdateLeadDto,
+  ) {
+    const data = (
+      await LeadsService.create({ uniFlowCrmLeadsCreateUpdateLeadDto })
+    ).data;
+    if (typeof data == "undefined") {
       throw new Error("Proxy Error");
     }
     return data;
   }
   public static convert(id: string) {
-
     return LeadsService.convert({ id });
   }
   public static qualify(id: string) {
@@ -85,10 +81,5 @@ enum LeadSource {
   Other = 14,
 }
 
-export {
-  leadsService,
-  CreateUpdateLeadDto,
-  LeadDto,
-  LeadSource,
-  LeadStatus,
-}
+export { CreateUpdateLeadDto, LeadDto, LeadSource, leadsService, LeadStatus };
+

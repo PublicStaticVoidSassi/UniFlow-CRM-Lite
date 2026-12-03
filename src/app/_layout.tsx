@@ -1,16 +1,29 @@
-
-
 import { Ionicons } from "@expo/vector-icons";
-import { router, usePathname } from "expo-router";
+import * as NavigationBar from "expo-navigation-bar";
+import {
+  DarkTheme,
+  DefaultTheme,
+  router,
+  ThemeProvider,
+  usePathname,
+} from "expo-router";
 import { Drawer } from "expo-router/drawer";
 import {
   Image,
+  Platform,
   Pressable,
   ScrollView,
   Text,
+  useColorScheme,
   View,
 } from "react-native";
+import { PaperProvider } from "react-native-paper";
 import "../global.css";
+
+import { AnimatedSplashOverlay } from "@/components/animated-icon";
+import { useEffect } from "react";
+import { GlobalExceptionHandler } from "./(tabs)/Helpers/GlobalExceptionHandler";
+import { GlobalModalsProvider } from "./(tabs)/Helpers/GlobalModal";
 
 type MenuItem = {
   title: string;
@@ -117,12 +130,8 @@ function DrawerHeader() {
         </View>
 
         <View className="flex-1">
-          <Text className="font-bold text-[#1E293B]">
-            Welcome back!
-          </Text>
-          <Text className="text-xs text-gray-500">
-            Manage your workspace
-          </Text>
+          <Text className="font-bold text-[#1E293B]">Welcome back!</Text>
+          <Text className="text-xs text-gray-500">Manage your workspace</Text>
         </View>
       </View>
     </View>
@@ -157,13 +166,15 @@ function DrawerSection({
           <Pressable
             key={item.title}
             onPress={() => router.navigate(item.route as never)}
-            className={`mx-3 mb-1 px-3 py-3 rounded-xl ${focused ? "bg-red-50" : "active:bg-gray-50"
-              }`}
+            className={`mx-3 mb-1 px-3 py-3 rounded-xl ${
+              focused ? "bg-red-50" : "active:bg-gray-50"
+            }`}
           >
             <View className="flex-row items-center gap-3">
               <View
-                className={`w-10 h-10 rounded-xl items-center justify-center ${focused ? "bg-red-100" : "bg-gray-50"
-                  }`}
+                className={`w-10 h-10 rounded-xl items-center justify-center ${
+                  focused ? "bg-red-100" : "bg-gray-50"
+                }`}
               >
                 <Ionicons
                   name={item.icon}
@@ -174,8 +185,9 @@ function DrawerSection({
 
               <View className="flex-1">
                 <Text
-                  className={`text-sm font-bold ${focused ? "text-red-600" : "text-slate-700"
-                    }`}
+                  className={`text-sm font-bold ${
+                    focused ? "text-red-600" : "text-slate-700"
+                  }`}
                 >
                   {item.title}
                 </Text>
@@ -200,11 +212,7 @@ function DrawerFooter() {
   return (
     <View className="px-5 pb-8 pt-4 border-t border-gray-100">
       <Pressable className="flex-row items-center gap-3 py-3">
-        <Ionicons
-          name="help-circle-outline"
-          size={20}
-          color="#64748B"
-        />
+        <Ionicons name="help-circle-outline" size={20} color="#64748B" />
 
         <Text className="text-sm font-medium text-gray-600">
           Help & Support
@@ -226,53 +234,69 @@ function DrawerFooter() {
 
 export default function RootLayout() {
   const pathname = usePathname();
+  const colorScheme = useColorScheme();
+
+  useEffect(() => {
+    if (Platform.OS === "android") {
+      NavigationBar.setVisibilityAsync("hidden");
+    }
+  }, []);
 
   return (
-    <Drawer
-      screenOptions={{
-        headerShown: false,
-        drawerType: "front",
-        drawerStyle: {
-          width: 300,
-          backgroundColor: "#FFFFFF",
-        },
-        overlayColor: "rgba(15, 23, 42, 0.35)",
-        swipeEdgeWidth: 50,
-        swipeMinDistance: 10,
-      }}
-      drawerContent={() => (
-        <View className="flex-1 bg-white">
-          <DrawerHeader />
+    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+      <PaperProvider>
+        <GlobalModalsProvider>
+          <GlobalExceptionHandler>
+            <AnimatedSplashOverlay />
 
-          <ScrollView
-            className="flex-1"
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{
-              paddingTop: 20,
-              paddingBottom: 20,
-            }}
-          >
-            {MENU_SECTIONS.map((section) => (
-              <DrawerSection
-                key={section.title}
-                section={section}
-                pathname={pathname}
+            <Drawer
+              screenOptions={{
+                headerShown: false,
+                drawerType: "front",
+                drawerStyle: {
+                  width: 300,
+                  backgroundColor: "#FFFFFF",
+                },
+                overlayColor: "rgba(15, 23, 42, 0.35)",
+                swipeEdgeWidth: 50,
+                swipeMinDistance: 10,
+              }}
+              drawerContent={() => (
+                <View className="flex-1 bg-white">
+                  <DrawerHeader />
+
+                  <ScrollView
+                    className="flex-1"
+                    showsVerticalScrollIndicator={false}
+                    contentContainerStyle={{
+                      paddingTop: 20,
+                      paddingBottom: 20,
+                    }}
+                  >
+                    {MENU_SECTIONS.map((section) => (
+                      <DrawerSection
+                        key={section.title}
+                        section={section}
+                        pathname={pathname}
+                      />
+                    ))}
+                  </ScrollView>
+
+                  <DrawerFooter />
+                </View>
+              )}
+            >
+              <Drawer.Screen
+                name="(tabs)"
+                options={{
+                  title: "Accueil",
+                  drawerLabel: "Accueil",
+                }}
               />
-            ))}
-          </ScrollView>
-
-          <DrawerFooter />
-        </View>
-      )}
-    >
-      <Drawer.Screen
-        name="(tabs)"
-        options={{
-          title: "Accueil",
-          drawerLabel: "Accueil",
-        }}
-      />
-    </Drawer>
+            </Drawer>
+          </GlobalExceptionHandler>
+        </GlobalModalsProvider>
+      </PaperProvider>
+    </ThemeProvider>
   );
 }
-

@@ -3,21 +3,22 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "dependencies": {
-    "@expo/ui": "~58.0.29",
+    "@expo/ui": "~58.1.0",
     "@expo/vector-icons": "^15.1.1",
     "@react-navigation/native": "^7.5.2",
     "axios": "^1.21.1",
     "axios-cookiejar-support": "^7.0.0",
-    "expo": "^58.0.0",
+    "expo": "~58.1.1",
+    "expo-asset": "~58.0.21",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
     "expo-font": "~58.0.12",
-    "expo-glass-effect": "~58.0.5",
-    "expo-image": "~58.0.18",
+    "expo-glass-effect": "~58.0.6",
+    "expo-image": "~58.0.19",
     "expo-linking": "~58.0.17",
     "expo-navigation-bar": "~58.0.4",
-    "expo-router": "~58.0.32",
-    "expo-splash-screen": "~58.0.14",
+    "expo-router": "~58.0.34",
+    "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
@@ -36,8 +37,7 @@
     "react-native-svg": "15.16.0",
     "react-native-web": "~0.21.0",
     "react-native-worklets": "0.13.0",
-    "tough-cookie": "^6.1.0",
-    "uniwind": "^1.13.0"
+    "tough-cookie": "^6.1.0"
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "^0.99.0",
@@ -46,11 +46,12 @@
     "lightningcss": "1.30.1",
     "postcss": "8.5.33",
     "prettier": "^3.10.1",
+    "react-native-svg-transformer": "^1.5.3",
     "tailwindcss": "4.1.12",
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "generate-proxy":"NODE_TLS_REJECT_UNAUTHORIZED=0 openapi-ts",
+    "generate-proxy": "NODE_TLS_REJECT_UNAUTHORIZED=0 openapi-ts",
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo run:android",
@@ -58,7 +59,7 @@
     "web": "expo start --web",
     "lint": "expo lint"
   },
-  "overrides": {
+  "resolutions": {
     "lightningcss": "1.30.1"
   },
   "private": true
