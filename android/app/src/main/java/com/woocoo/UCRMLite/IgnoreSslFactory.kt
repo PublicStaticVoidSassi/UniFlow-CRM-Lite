@@ -1,4 +1,4 @@
-package com.anonymous.UCRMLite
+package com.woocoo.UCRMLite
 
 import com.facebook.react.modules.network.OkHttpClientFactory
 import com.facebook.react.modules.network.ReactCookieJarContainer

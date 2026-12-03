@@ -1,4 +1,4 @@
-package com.anonymous.UCRMLite
+package com.woocoo.UCRMLite
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build

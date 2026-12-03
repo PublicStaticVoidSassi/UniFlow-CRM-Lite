@@ -23,7 +23,7 @@ function HeaderWidget() {
   };
 
   return (
-    <View className="flex-row items-center justify-between mt-4 px-4 py-1 shadow-lg">
+    <View className="flex-row bg-white items-center justify-between px-4 py-1 shadow-lg">
       <Pressable onPress={openDrawer}>
         <Image
           source={require("@/assets/images/splash-icon.png")}

@@ -1,6 +1,5 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { NativeTabs } from "expo-router/native-tabs";
-
 export default function AppTabs() {
   return (
     <NativeTabs
@@ -23,14 +22,6 @@ export default function AppTabs() {
       }}
     >
       <NativeTabs.Trigger name="accounts">
-        <NativeTabs.Trigger.Icon
-          src={
-            <NativeTabs.Trigger.VectorIcon
-              family={MaterialIcons}
-              name="phone"
-            />
-          }
-        />
         <NativeTabs.Trigger.Label>Accounts</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 

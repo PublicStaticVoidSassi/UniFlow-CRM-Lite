@@ -1,9 +1,9 @@
-package com.anonymous.UCRMLite
+package com.woocoo.UCRMLite
 
 import android.app.Application
 import android.content.res.Configuration
-
 import com.facebook.react.modules.network.OkHttpClientProvider
+
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
@@ -30,17 +30,18 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
-
     // disable ssl errors
     if (BuildConfig.DEBUG) {
         OkHttpClientProvider.setOkHttpClientFactory(IgnoreSslFactory())
     }
-
     DefaultNewArchitectureEntryPoint.releaseLevel = try {
       ReleaseLevel.valueOf(BuildConfig.REACT_NATIVE_RELEASE_LEVEL.uppercase())
     } catch (e: IllegalArgumentException) {
       ReleaseLevel.STABLE
     }
+
+
+
     loadReactNative(this)
     ApplicationLifecycleDispatcher.onApplicationCreate(this)
   }
