@@ -19,7 +19,6 @@ class IgnoreSslFactory : OkHttpClientFactory {
                 override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
             }
         )
-
         val sslContext = SSLContext.getInstance("TLS").apply {
             init(null, trustAllCerts, SecureRandom())
         }
