@@ -3,6 +3,7 @@ import {
   UniFlowCrmLeadsLeadDto as LeadDto,
   LeadsService,
 } from "@/_api";
+import type { PagedResultDto } from "../abp";
 
 interface LeadQueryDto {
   filter?: string;
@@ -20,7 +21,7 @@ class leadsService {
     if (typeof data == "undefined") {
       throw new Error("Proxy Error");
     }
-    return data;
+    return data as unknown as LeadDto;
   }
   public static async update(props: {
     id: string;
@@ -32,8 +33,12 @@ class leadsService {
     }
     return data;
   }
-  public static async getList(query: LeadQueryDto) {
-    return await LeadsService.getList(query);
+  public static async getList(
+    query: LeadQueryDto,
+  ): Promise<PagedResultDto<LeadDto>> {
+    return (await LeadsService.getList(
+      query,
+    )) as unknown as PagedResultDto<LeadDto>;
   }
   public static async create(
     uniFlowCrmLeadsCreateUpdateLeadDto: CreateUpdateLeadDto,
@@ -82,4 +87,3 @@ enum LeadSource {
 }
 
 export { CreateUpdateLeadDto, LeadDto, LeadSource, leadsService, LeadStatus };
-

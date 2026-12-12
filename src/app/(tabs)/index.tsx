@@ -31,7 +31,7 @@ const stats = [
     icon: Users,
     color: "#16A34A",
     bg: "bg-green-50",
-    link: "/Contacts",
+    link: "/contacts",
   },
   {
     title: "Opportunités",

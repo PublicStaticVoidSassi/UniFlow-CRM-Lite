@@ -22,6 +22,14 @@ export default function AppTabs() {
       }}
     >
       <NativeTabs.Trigger name="accounts">
+        <NativeTabs.Trigger.Icon
+          src={
+            <NativeTabs.Trigger.VectorIcon
+              family={MaterialIcons}
+              name="business"
+            />
+          }
+        />
         <NativeTabs.Trigger.Label>Accounts</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 

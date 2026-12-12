@@ -1,9 +1,10 @@
 import { AccountsService } from "@/_api";
 import type {
-    EntityDto,
-    FullAuditedEntityDto,
-    IdentityUserDto,
-    PagedAndSortedResultRequestDto,
+  EntityDto,
+  FullAuditedEntityDto,
+  IdentityUserDto,
+  PagedAndSortedResultRequestDto,
+  PagedResultDto,
 } from "../abp";
 import type { Currency } from "../moneys/currency.enum";
 
@@ -129,7 +130,7 @@ export class accountsService {
     if (typeof data == "undefined") {
       throw new Error("Proxy Error");
     }
-    return data.data as AccountDto;
+    return data as unknown as AccountDto;
   }
   public static async update(props: {
     id: string;
@@ -141,8 +142,12 @@ export class accountsService {
     }
     return data as AccountDto;
   }
-  public static async getList(query: AccountQueryDto) {
-    return await AccountsService.getList(query);
+  public static async getList(
+    query: AccountQueryDto,
+  ): Promise<PagedResultDto<AccountDto>> {
+    return (await AccountsService.getList(
+      query,
+    )) as unknown as PagedResultDto<AccountDto>;
   }
   public static async create(
     uniFlowCrmAccountsCreateUpdateAccountDto: CreateUpdateAccountDto,

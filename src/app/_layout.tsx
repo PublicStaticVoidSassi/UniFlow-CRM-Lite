@@ -22,8 +22,9 @@ import "../global.css";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import { useEffect } from "react";
-import { GlobalExceptionHandler } from "./(tabs)/Helpers/GlobalExceptionHandler";
-import { GlobalModalsProvider } from "./(tabs)/Helpers/GlobalModal";
+import { AuthGate } from "@/auth/auth-gate";
+import { GlobalExceptionHandler } from "@/helpers/GlobalExceptionHandler";
+import { GlobalModalsProvider } from "@/helpers/GlobalModal";
 
 type MenuItem = {
   title: string;
@@ -51,7 +52,7 @@ const MENU_SECTIONS: MenuSection[] = [
         title: "Analytics",
         description: "Detailed statistics",
         icon: "analytics-outline",
-        route: "/(tabs)/Analytics",
+        route: "/(tabs)/accounts/analytics",
       },
     ],
   },
@@ -68,13 +69,25 @@ const MENU_SECTIONS: MenuSection[] = [
         title: "Contacts",
         description: "Manage clients",
         icon: "person-outline",
-        route: "/(tabs)/contacts",
+        route: "/(tabs)/accounts/contacts",
       },
       {
         title: "Accounts",
         description: "Manage companies",
         icon: "business-outline",
         route: "/(tabs)/accounts",
+      },
+      {
+        title: "Opportunities",
+        description: "Track your deals pipeline",
+        icon: "trending-up-outline",
+        route: "/(tabs)/deals",
+      },
+      {
+        title: "Campaigns",
+        description: "Marketing campaigns",
+        icon: "megaphone-outline",
+        route: "/(tabs)/deals/campaigns",
       },
     ],
   },
@@ -91,19 +104,19 @@ const MENU_SECTIONS: MenuSection[] = [
         title: "Calls",
         description: "Your pending calls",
         icon: "call-outline",
-        route: "/(tabs)/calls",
+        route: "/(tabs)/tasks/calls",
       },
       {
         title: "Meetings",
         description: "Your pending meetings",
         icon: "calendar-outline",
-        route: "/(tabs)/meetings",
+        route: "/(tabs)/tasks/meetings",
       },
       {
         title: "Emails",
         description: "Electronic mail",
         icon: "mail-outline",
-        route: "/(tabs)/emails",
+        route: "/(tabs)/tasks/emails",
       },
     ],
   },
@@ -246,55 +259,56 @@ export default function RootLayout() {
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
       <PaperProvider>
         <GlobalModalsProvider>
-          <GlobalExceptionHandler>
-            <AnimatedSplashOverlay />
-
-            <Drawer
-              screenOptions={{
-                headerShown: false,
-                drawerType: "front",
-                drawerStyle: {
-                  width: 300,
-                  backgroundColor: "#FFFFFF",
-                },
-                overlayColor: "rgba(15, 23, 42, 0.35)",
-                swipeEdgeWidth: 50,
-                swipeMinDistance: 10,
-              }}
-              drawerContent={() => (
-                <View className="flex-1 bg-white">
-                  <DrawerHeader />
-
-                  <ScrollView
-                    className="flex-1"
-                    showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{
-                      paddingTop: 20,
-                      paddingBottom: 20,
-                    }}
-                  >
-                    {MENU_SECTIONS.map((section) => (
-                      <DrawerSection
-                        key={section.title}
-                        section={section}
-                        pathname={pathname}
-                      />
-                    ))}
-                  </ScrollView>
-
-                  <DrawerFooter />
-                </View>
-              )}
-            >
-              <Drawer.Screen
-                name="(tabs)"
-                options={{
-                  title: "Accueil",
-                  drawerLabel: "Accueil",
+          <AnimatedSplashOverlay />
+          <AuthGate>
+            <GlobalExceptionHandler>
+              <Drawer
+                screenOptions={{
+                  headerShown: false,
+                  drawerType: "front",
+                  drawerStyle: {
+                    width: 300,
+                    backgroundColor: "#FFFFFF",
+                  },
+                  overlayColor: "rgba(15, 23, 42, 0.35)",
+                  swipeEdgeWidth: 50,
+                  swipeMinDistance: 10,
                 }}
-              />
-            </Drawer>
-          </GlobalExceptionHandler>
+                drawerContent={() => (
+                  <View className="flex-1 bg-white">
+                    <DrawerHeader />
+
+                    <ScrollView
+                      className="flex-1"
+                      showsVerticalScrollIndicator={false}
+                      contentContainerStyle={{
+                        paddingTop: 20,
+                        paddingBottom: 20,
+                      }}
+                    >
+                      {MENU_SECTIONS.map((section) => (
+                        <DrawerSection
+                          key={section.title}
+                          section={section}
+                          pathname={pathname}
+                        />
+                      ))}
+                    </ScrollView>
+
+                    <DrawerFooter />
+                  </View>
+                )}
+              >
+                <Drawer.Screen
+                  name="(tabs)"
+                  options={{
+                    title: "Accueil",
+                    drawerLabel: "Accueil",
+                  }}
+                />
+              </Drawer>
+            </GlobalExceptionHandler>
+          </AuthGate>
         </GlobalModalsProvider>
       </PaperProvider>
     </ThemeProvider>

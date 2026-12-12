@@ -1,151 +1,71 @@
-import { Pfp } from "@/components/pfp";
-import { LeadDto, leadsService, LeadStatus } from "@/proxy/leads";
-import { Ionicons } from "@expo/vector-icons";
+import { LeadDto, LeadSource, LeadStatus, leadsService } from "@/proxy/leads";
 import { useLocalSearchParams } from "expo-router";
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import { Alert, ScrollView, View } from "react-native";
 import {
-  ActivityIndicator,
-  Alert,
-  Linking,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
-import { LeadSourceText, LeadStatusText } from "./leadEnums";
+  AuditSection,
+  ErrorView,
+  InfoRow,
+  LoadingView,
+  openEmail,
+  openPhone,
+  ProfileCard,
+  QuickActionButton,
+  RelatedSection,
+  Section,
+  toneFor,
+  useEntityDetails,
+} from "@/helpers/DetailsUI";
+import { enumLabel, personName } from "@/helpers/format";
+import { LeadSourceText } from "@/helpers/enums";
 
-const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  New: { bg: "#DBEAFE", text: "#2563EB" },
-  Qualified: { bg: "#DCFCE7", text: "#16A34A" },
-  Unqualified: { bg: "#F1F5F9", text: "#64748B" },
-  Converted: { bg: "#F3E8FF", text: "#9333EA" },
-};
-
-function formatDate(value?: string | null) {
-  if (!value) return "Not available";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "Not available";
-
-  return date.toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
-function InfoRow({
-  icon,
-  label,
-  value,
-  onPress,
-  children,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  label: string;
-  value?: string | null;
-  onPress?: () => void;
-  children?: ReactNode;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={!onPress}
-      className="flex-row items-center py-4 border-b border-gray-100"
-    >
-      <View className="w-10 h-10 rounded-xl bg-red-50 items-center justify-center">
-        <Ionicons name={icon} size={19} color="#DC2626" />
-      </View>
-
-      <View className="flex-1 ml-3">
-        <Text className="text-xs text-gray-400 font-medium">{label}</Text>
-        <Text className="text-sm text-slate-800 font-semibold mt-1">
-          {value || children}
-        </Text>
-      </View>
-
-      {onPress && <Ionicons name="open-outline" size={17} color="#9CA3AF" />}
-    </Pressable>
-  );
-}
-
-function SectionTitle({
-  title,
-  icon,
-}: {
-  title: string;
-  icon: keyof typeof Ionicons.glyphMap;
-}) {
-  return (
-    <View className="flex-row items-center gap-2 mb-3">
-      <Ionicons name={icon} size={18} color="#DC2626" />
-      <Text className="text-base font-bold text-slate-800">{title}</Text>
-    </View>
-  );
-}
+const STATUS_TONES = {
+  0: "blue",
+  1: "green",
+  2: "amber",
+  3: "purple",
+  4: "slate",
+  5: "red",
+} as const;
 
 export default function LeadDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const {
+    entity: lead,
+    loading,
+    error,
+    refetch,
+  } = useEntityDetails(id, (id) => leadsService.get(id));
 
-  const [lead, setLead] = useState<LeadDto>({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  async function convertLead(lead: LeadDto) {
+  const qualifyLead = async (lead: LeadDto) => {
+    try {
+      await leadsService.qualify(lead.id!);
+    } catch {
+      Alert.alert("something went wrong");
+    } finally {
+      refetch();
+    }
+  };
+
+  const convertLead = async (lead: LeadDto) => {
     try {
       await leadsService.convert(lead.id!);
     } catch {
       Alert.alert("something went wrong");
     } finally {
-      fetchLead();
+      refetch();
     }
-  }
-  async function qualifyLead(lead: LeadDto) {
-    try {
-      await leadsService.qualify(lead.id!);
-    } catch (e) {
-      throw e;
-    } finally {
-      fetchLead();
-    }
-  }
-  // Fetch the lead using your generated API service.
-  // Replace this method if your generated service uses another signature.
-  const fetchLead = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const result = await leadsService.get(id);
-      setLead(result);
-    } catch (err) {
-      setError("Unable to load this lead.");
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
-
-  useEffect(() => {
-    fetchLead();
-  }, [fetchLead]);
-
-  if (loading) {
-    return (
-      <View className="flex-1 bg-white items-center justify-center">
-        <ActivityIndicator size="large" color="#DC2626" />
-        <Text className="text-gray-400 mt-3">Loading lead...</Text>
-      </View>
-    );
-  }
-
-  const fullName =
-    `${lead.firstName || ""} ${lead.lastName || ""}`.trim() || "Unnamed Lead";
-
-  const status = String(lead.status ?? "New");
-  const statusColor = STATUS_COLORS[status] ?? {
-    bg: "#F1F5F9",
-    text: "#64748B",
   };
+
+  if (loading) return <LoadingView label="Loading lead..." />;
+  if (!lead || error) {
+    return <ErrorView message={error ?? "Lead not found."} onRetry={refetch} />;
+  }
+
+  const fullName = personName(lead, "Unnamed Lead");
+  const status = lead.status as number | undefined;
+  const canQualify =
+    status !== LeadStatus.Qualified && status !== LeadStatus.Converted;
+  const canConvert = status === LeadStatus.Qualified;
 
   return (
     <View className="flex-1 bg-[#F8FAFC]">
@@ -153,159 +73,96 @@ export default function LeadDetails() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
       >
-        {/* Lead profile */}
-        <View className="bg-white rounded-2xl p-5 border border-gray-100">
-          <View className="flex-row items-center">
-            <Pfp name={fullName} />
-
-            <View className="flex-1 ml-4">
-              <Text className="text-xl flex justify-content-between font-extrabold text-slate-800">
-                <Text className="">{fullName} </Text>
-                <View
-                  className="self-start px-3 py-1 rounded-full mt-2"
-                  style={{ backgroundColor: statusColor.bg }}
-                >
-                  <Text
-                    className="text-xs font-bold"
-                    style={{ color: statusColor.text }}
-                  >
-                    <LeadStatusText e={status} />
-                  </Text>
-                </View>
-              </Text>
-
-              <Text className="text-xs text-gray-400 mt-1">
-                {lead.description}
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Quick actions */}
-        <QuickAction
-          lead={lead}
-          convertLead={convertLead}
-          qualifyLead={qualifyLead}
+        <ProfileCard
+          name={fullName}
+          status={enumLabel(LeadStatus, lead.status)}
+          tone={toneFor(STATUS_TONES, lead.status)}
+          description={lead.description}
         />
-        {/* Contact information */}
-        <ContactInfo lead={lead} />
 
-        {/* Lead information */}
-        <ExtraInfo lead={lead} />
+        {(lead.phone || lead.email) && (
+          <View className="flex-row gap-3 mt-4">
+            {lead.phone && (
+              <QuickActionButton
+                icon="call-outline"
+                label="Call"
+                onPress={() => openPhone(lead.phone)}
+              />
+            )}
+            {lead.email && (
+              <QuickActionButton
+                icon="mail-outline"
+                label="Email"
+                variant="outline"
+                onPress={() => openEmail(lead.email)}
+              />
+            )}
+          </View>
+        )}
+
+        {(canQualify || canConvert) && (
+          <View className="flex-row gap-3 mt-3">
+            {canQualify && (
+              <QuickActionButton
+                icon="checkmark-circle-outline"
+                label="Qualify"
+                variant="outline"
+                onPress={() => qualifyLead(lead)}
+              />
+            )}
+            {canConvert && (
+              <QuickActionButton
+                icon="git-merge-outline"
+                label="Convert"
+                onPress={() => convertLead(lead)}
+              />
+            )}
+          </View>
+        )}
+
+        <Section title="Contact Information" icon="person-outline">
+          <InfoRow
+            icon="call-outline"
+            label="Phone Number"
+            value={lead.phone}
+            onPress={lead.phone ? () => openPhone(lead.phone) : undefined}
+          />
+          <InfoRow
+            icon="mail-outline"
+            label="Email Address"
+            value={lead.email}
+            onPress={lead.email ? () => openEmail(lead.email) : undefined}
+          />
+        </Section>
+
+        <Section title="Lead Information" icon="briefcase-outline">
+          <InfoRow icon="flag-outline" label="Lead Source">
+            <LeadSourceText e={lead.source ?? LeadSource.Unset} />
+          </InfoRow>
+          <InfoRow
+            icon="person-outline"
+            label="Assigned To"
+            value={lead.owner?.userName}
+          />
+        </Section>
+
+        <RelatedSection
+          items={[
+            {
+              icon: "business-outline",
+              label: "Account",
+              value: lead.account?.name,
+            },
+            {
+              icon: "megaphone-outline",
+              label: "Campaign ID",
+              value: lead.campaignId,
+            },
+          ]}
+        />
+
+        <AuditSection entity={lead as LeadDto} />
       </ScrollView>
     </View>
   );
 }
-const ExtraInfo = ({ lead }) => {
-  return (
-    <View className="mt-7">
-      <SectionTitle title="Lead Information" icon="briefcase-outline" />
-
-      <View className="bg-white rounded-2xl px-4 border border-gray-100">
-        <InfoRow icon="link" label="Assigned To" value={lead.owner?.userName} />
-        <InfoRow icon="flag-outline" label="Lead Source">
-          <LeadSourceText e={lead.source} />
-        </InfoRow>
-
-        <InfoRow
-          icon="time-outline"
-          label="Created On"
-          value={
-            formatDate(lead.creationTime) +
-            " by " +
-            (lead.creator?.userName || "system")
-          }
-        />
-        {lead.lastModificationTime && (
-          <InfoRow
-            icon="create-outline"
-            label="Last Modified"
-            value={
-              formatDate(lead.lastModificationTime) +
-              " by " +
-              lead.modifier?.userName
-            }
-          />
-        )}
-      </View>
-    </View>
-  );
-};
-const ContactInfo = ({ lead }) => {
-  return (
-    <View className="mt-7">
-      <SectionTitle title="Contact Information" icon="person-outline" />
-
-      <View className="bg-white rounded-2xl px-4 border border-gray-100">
-        <InfoRow
-          icon="call-outline"
-          label="Phone Number"
-          value={lead.phone}
-          onPress={
-            lead.phone ? () => Linking.openURL(`tel:${lead.phone}`) : undefined
-          }
-        />
-
-        <InfoRow
-          icon="mail-outline"
-          label="Email Address"
-          value={lead.email}
-          onPress={
-            lead.email
-              ? () => Linking.openURL(`mailto:${lead.email}`)
-              : undefined
-          }
-        />
-      </View>
-    </View>
-  );
-};
-const QuickAction = ({ lead, qualifyLead, convertLead }) => {
-  return (
-    <View className="flex-row gap-3 mt-4">
-      {lead.phone && (
-        <Pressable
-          disabled={!lead.phone}
-          onPress={() => Linking.openURL(`tel:${lead.phone}`)}
-          className="flex-1 bg-red-600 rounded-xl py-3 items-center flex-row justify-center gap-2"
-        >
-          <Ionicons name="call-outline" size={18} color="white" />
-          <Text className="text-white font-bold text-sm">Call</Text>
-        </Pressable>
-      )}
-
-      {lead.email && (
-        <Pressable
-          disabled={!lead.email}
-          onPress={() => Linking.openURL(`mailto:${lead.email}`)}
-          className="flex-1 bg-white border border-red-200 rounded-xl py-3 items-center flex-row justify-center gap-2"
-        >
-          <Ionicons name="mail-outline" size={18} color="#DC2626" />
-          <Text className="text-red-600 font-bold text-sm">Email</Text>
-        </Pressable>
-      )}
-      {(lead.status != LeadStatus.Qualified ||
-        lead.status != LeadStatus.Converted) && (
-        <Pressable
-          onPress={() => qualifyLead(lead)}
-
-          className="flex-1 bg-white border border-cyan-600 rounded-xl py-3 items-center flex-row justify-center gap-2"
-        >
-          <Ionicons name="mail-outline" size={18} color="#0088ff" />
-          <Text className="text-cyan-600 font-bold text-sm">Qualify</Text>
-        </Pressable>
-      )}
-      {lead.status == LeadStatus.Qualified &&
-        lead.status != LeadStatus.Converted && (
-          <Pressable
-            disabled={!lead.email}
-            onPress={() => convertLead(lead)}
-            className="flex-1 bg-white border border-red-200 rounded-xl py-3 items-center flex-row justify-center gap-2"
-          >
-            <Ionicons name="mail-outline" size={18} color="#DC2626" />
-            <Text className="text-red-600 font-bold text-sm">Email</Text>
-          </Pressable>
-        )}
-    </View>
-  );
-};
